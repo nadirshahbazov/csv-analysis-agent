@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "text": {
+      "maxLength": 800,
+      "minLength": 1,
+      "title": "Text",
+      "type": "string"
+    },
+    "evidence_ids": {
+      "items": {
+        "maxLength": 60,
+        "type": "string"
+      },
+      "maxItems": 8,
+      "minItems": 1,
+      "title": "Evidence Ids",
+      "type": "array"
+    }
+  },
+  "required": [
+    "text",
+    "evidence_ids"
+  ],
+  "title": "Explanation",
+  "type": "object"
+}

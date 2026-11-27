@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "import_options": {
+    "encoding": "utf-8",
+    "delimiter": ",",
+    "decimal_separator": ".",
+    "thousands_separator": null,
+    "null_markers": [""],
+    "date_format": "%Y-%m-%d"
+  },
+  "columns": [
+    {"name": "order_id", "type": "string"},
+    {"name": "date", "type": "date"},
+    {"name": "region", "type": "string"},
+    {"name": "product", "type": "string"},
+    {"name": "units", "type": "integer"},
+    {"name": "amount", "type": "decimal"},
+    {"name": "status", "type": "string"},
+    {"name": "customer", "type": "string"},
+    {"name": "notes", "type": "string"}
+  ]
+}

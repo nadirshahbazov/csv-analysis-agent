@@ -1,0 +1,18 @@
+{
+  "schema_version": "1.0",
+  "import_options": {
+    "encoding": "utf-8",
+    "delimiter": ";",
+    "decimal_separator": ",",
+    "thousands_separator": ".",
+    "null_markers": [""],
+    "date_format": "%d.%m.%Y"
+  },
+  "columns": [
+    {"name": "order_id", "type": "string"},
+    {"name": "date", "type": "date"},
+    {"name": "region", "type": "string"},
+    {"name": "amount", "type": "decimal"},
+    {"name": "notes", "type": "string"}
+  ]
+}

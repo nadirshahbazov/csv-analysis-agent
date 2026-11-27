@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "input_ref": {
+      "maxLength": 40,
+      "minLength": 1,
+      "title": "Input Ref",
+      "type": "string"
+    },
+    "columns": {
+      "anyOf": [
+        {
+          "items": {
+            "maxLength": 128,
+            "minLength": 1,
+            "type": "string"
+          },
+          "maxItems": 200,
+          "minItems": 1,
+          "type": "array"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Columns"
+    },
+    "preview_limit": {
+      "default": 20,
+      "maximum": 50,
+      "minimum": 0,
+      "title": "Preview Limit",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "input_ref"
+  ],
+  "title": "DescribeArgs",
+  "type": "object"
+}

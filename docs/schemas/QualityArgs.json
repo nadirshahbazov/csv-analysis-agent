@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "input_ref": {
+      "maxLength": 40,
+      "minLength": 1,
+      "title": "Input Ref",
+      "type": "string"
+    },
+    "checks": {
+      "items": {
+        "enum": [
+          "missing",
+          "full_row_duplicates",
+          "key_duplicates",
+          "type_errors",
+          "constant_columns"
+        ],
+        "type": "string"
+      },
+      "maxItems": 5,
+      "minItems": 1,
+      "title": "Checks",
+      "type": "array"
+    },
+    "key_columns": {
+      "anyOf": [
+        {
+          "items": {
+            "maxLength": 128,
+            "minLength": 1,
+            "type": "string"
+          },
+          "maxItems": 3,
+          "minItems": 1,
+          "type": "array"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Key Columns"
+    },
+    "sample_limit": {
+      "default": 20,
+      "maximum": 50,
+      "minimum": 0,
+      "title": "Sample Limit",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "input_ref",
+    "checks"
+  ],
+  "title": "QualityArgs",
+  "type": "object"
+}

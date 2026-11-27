@@ -1,0 +1,129 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "Metric": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_]{0,39}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "operation": {
+          "enum": [
+            "count_rows",
+            "count_nonnull",
+            "nunique",
+            "sum",
+            "mean",
+            "min",
+            "max"
+          ],
+          "title": "Operation",
+          "type": "string"
+        },
+        "column": {
+          "anyOf": [
+            {
+              "maxLength": 128,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Column"
+        }
+      },
+      "required": [
+        "id",
+        "operation"
+      ],
+      "title": "Metric",
+      "type": "object"
+    },
+    "Sort": {
+      "additionalProperties": false,
+      "properties": {
+        "column": {
+          "maxLength": 128,
+          "minLength": 1,
+          "title": "Column",
+          "type": "string"
+        },
+        "direction": {
+          "enum": [
+            "asc",
+            "desc"
+          ],
+          "title": "Direction",
+          "type": "string"
+        }
+      },
+      "required": [
+        "column",
+        "direction"
+      ],
+      "title": "Sort",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "input_ref": {
+      "maxLength": 40,
+      "minLength": 1,
+      "title": "Input Ref",
+      "type": "string"
+    },
+    "group_by": {
+      "items": {
+        "maxLength": 128,
+        "minLength": 1,
+        "type": "string"
+      },
+      "maxItems": 3,
+      "title": "Group By",
+      "type": "array"
+    },
+    "metrics": {
+      "items": {
+        "$ref": "#/$defs/Metric"
+      },
+      "maxItems": 6,
+      "minItems": 1,
+      "title": "Metrics",
+      "type": "array"
+    },
+    "sort": {
+      "items": {
+        "$ref": "#/$defs/Sort"
+      },
+      "maxItems": 9,
+      "title": "Sort",
+      "type": "array"
+    },
+    "top_n": {
+      "anyOf": [
+        {
+          "maximum": 500,
+          "minimum": 1,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Top N"
+    }
+  },
+  "required": [
+    "input_ref",
+    "metrics"
+  ],
+  "title": "AggregateArgs",
+  "type": "object"
+}

@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "input_ref": {
+      "maxLength": 40,
+      "minLength": 1,
+      "title": "Input Ref",
+      "type": "string"
+    },
+    "kind": {
+      "enum": [
+        "bar",
+        "line",
+        "histogram"
+      ],
+      "title": "Kind",
+      "type": "string"
+    },
+    "x": {
+      "maxLength": 128,
+      "minLength": 1,
+      "title": "X",
+      "type": "string"
+    },
+    "y": {
+      "anyOf": [
+        {
+          "maxLength": 128,
+          "minLength": 1,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Y"
+    },
+    "title": {
+      "anyOf": [
+        {
+          "maxLength": 120,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Title"
+    },
+    "bins": {
+      "default": 10,
+      "maximum": 50,
+      "minimum": 1,
+      "title": "Bins",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "input_ref",
+    "kind",
+    "x"
+  ],
+  "title": "ChartArgs",
+  "type": "object"
+}

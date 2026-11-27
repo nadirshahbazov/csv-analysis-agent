@@ -1,0 +1,619 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "AggregateArgs": {
+      "additionalProperties": false,
+      "properties": {
+        "input_ref": {
+          "maxLength": 40,
+          "minLength": 1,
+          "title": "Input Ref",
+          "type": "string"
+        },
+        "group_by": {
+          "items": {
+            "maxLength": 128,
+            "minLength": 1,
+            "type": "string"
+          },
+          "maxItems": 3,
+          "title": "Group By",
+          "type": "array"
+        },
+        "metrics": {
+          "items": {
+            "$ref": "#/$defs/Metric"
+          },
+          "maxItems": 6,
+          "minItems": 1,
+          "title": "Metrics",
+          "type": "array"
+        },
+        "sort": {
+          "items": {
+            "$ref": "#/$defs/Sort"
+          },
+          "maxItems": 9,
+          "title": "Sort",
+          "type": "array"
+        },
+        "top_n": {
+          "anyOf": [
+            {
+              "maximum": 500,
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Top N"
+        }
+      },
+      "required": [
+        "input_ref",
+        "metrics"
+      ],
+      "title": "AggregateArgs",
+      "type": "object"
+    },
+    "AggregateStep": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_]{0,39}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "tool": {
+          "const": "aggregate",
+          "title": "Tool",
+          "type": "string"
+        },
+        "args": {
+          "$ref": "#/$defs/AggregateArgs"
+        }
+      },
+      "required": [
+        "id",
+        "tool",
+        "args"
+      ],
+      "title": "AggregateStep",
+      "type": "object"
+    },
+    "ChartArgs": {
+      "additionalProperties": false,
+      "properties": {
+        "input_ref": {
+          "maxLength": 40,
+          "minLength": 1,
+          "title": "Input Ref",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "bar",
+            "line",
+            "histogram"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "x": {
+          "maxLength": 128,
+          "minLength": 1,
+          "title": "X",
+          "type": "string"
+        },
+        "y": {
+          "anyOf": [
+            {
+              "maxLength": 128,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Y"
+        },
+        "title": {
+          "anyOf": [
+            {
+              "maxLength": 120,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Title"
+        },
+        "bins": {
+          "default": 10,
+          "maximum": 50,
+          "minimum": 1,
+          "title": "Bins",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "input_ref",
+        "kind",
+        "x"
+      ],
+      "title": "ChartArgs",
+      "type": "object"
+    },
+    "ChartStep": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_]{0,39}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "tool": {
+          "const": "make_chart",
+          "title": "Tool",
+          "type": "string"
+        },
+        "args": {
+          "$ref": "#/$defs/ChartArgs"
+        }
+      },
+      "required": [
+        "id",
+        "tool",
+        "args"
+      ],
+      "title": "ChartStep",
+      "type": "object"
+    },
+    "Condition": {
+      "additionalProperties": false,
+      "properties": {
+        "column": {
+          "maxLength": 128,
+          "minLength": 1,
+          "title": "Column",
+          "type": "string"
+        },
+        "operator": {
+          "enum": [
+            "eq",
+            "ne",
+            "lt",
+            "lte",
+            "gt",
+            "gte",
+            "in",
+            "not_in",
+            "is_null",
+            "not_null",
+            "contains"
+          ],
+          "title": "Operator",
+          "type": "string"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "boolean"
+            },
+            {
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "boolean"
+                  }
+                ]
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Value"
+        }
+      },
+      "required": [
+        "column",
+        "operator"
+      ],
+      "title": "Condition",
+      "type": "object"
+    },
+    "DescribeArgs": {
+      "additionalProperties": false,
+      "properties": {
+        "input_ref": {
+          "maxLength": 40,
+          "minLength": 1,
+          "title": "Input Ref",
+          "type": "string"
+        },
+        "columns": {
+          "anyOf": [
+            {
+              "items": {
+                "maxLength": 128,
+                "minLength": 1,
+                "type": "string"
+              },
+              "maxItems": 200,
+              "minItems": 1,
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Columns"
+        },
+        "preview_limit": {
+          "default": 20,
+          "maximum": 50,
+          "minimum": 0,
+          "title": "Preview Limit",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "input_ref"
+      ],
+      "title": "DescribeArgs",
+      "type": "object"
+    },
+    "DescribeStep": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_]{0,39}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "tool": {
+          "const": "describe_dataset",
+          "title": "Tool",
+          "type": "string"
+        },
+        "args": {
+          "$ref": "#/$defs/DescribeArgs"
+        }
+      },
+      "required": [
+        "id",
+        "tool",
+        "args"
+      ],
+      "title": "DescribeStep",
+      "type": "object"
+    },
+    "FilterArgs": {
+      "additionalProperties": false,
+      "properties": {
+        "input_ref": {
+          "maxLength": 40,
+          "minLength": 1,
+          "title": "Input Ref",
+          "type": "string"
+        },
+        "combination": {
+          "default": "all",
+          "enum": [
+            "all",
+            "any"
+          ],
+          "title": "Combination",
+          "type": "string"
+        },
+        "conditions": {
+          "items": {
+            "$ref": "#/$defs/Condition"
+          },
+          "maxItems": 10,
+          "minItems": 1,
+          "title": "Conditions",
+          "type": "array"
+        },
+        "preview_limit": {
+          "default": 20,
+          "maximum": 50,
+          "minimum": 0,
+          "title": "Preview Limit",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "input_ref",
+        "conditions"
+      ],
+      "title": "FilterArgs",
+      "type": "object"
+    },
+    "FilterStep": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_]{0,39}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "tool": {
+          "const": "filter_rows",
+          "title": "Tool",
+          "type": "string"
+        },
+        "args": {
+          "$ref": "#/$defs/FilterArgs"
+        }
+      },
+      "required": [
+        "id",
+        "tool",
+        "args"
+      ],
+      "title": "FilterStep",
+      "type": "object"
+    },
+    "Metric": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_]{0,39}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "operation": {
+          "enum": [
+            "count_rows",
+            "count_nonnull",
+            "nunique",
+            "sum",
+            "mean",
+            "min",
+            "max"
+          ],
+          "title": "Operation",
+          "type": "string"
+        },
+        "column": {
+          "anyOf": [
+            {
+              "maxLength": 128,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Column"
+        }
+      },
+      "required": [
+        "id",
+        "operation"
+      ],
+      "title": "Metric",
+      "type": "object"
+    },
+    "QualityArgs": {
+      "additionalProperties": false,
+      "properties": {
+        "input_ref": {
+          "maxLength": 40,
+          "minLength": 1,
+          "title": "Input Ref",
+          "type": "string"
+        },
+        "checks": {
+          "items": {
+            "enum": [
+              "missing",
+              "full_row_duplicates",
+              "key_duplicates",
+              "type_errors",
+              "constant_columns"
+            ],
+            "type": "string"
+          },
+          "maxItems": 5,
+          "minItems": 1,
+          "title": "Checks",
+          "type": "array"
+        },
+        "key_columns": {
+          "anyOf": [
+            {
+              "items": {
+                "maxLength": 128,
+                "minLength": 1,
+                "type": "string"
+              },
+              "maxItems": 3,
+              "minItems": 1,
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Key Columns"
+        },
+        "sample_limit": {
+          "default": 20,
+          "maximum": 50,
+          "minimum": 0,
+          "title": "Sample Limit",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "input_ref",
+        "checks"
+      ],
+      "title": "QualityArgs",
+      "type": "object"
+    },
+    "QualityStep": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_]{0,39}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "tool": {
+          "const": "check_quality",
+          "title": "Tool",
+          "type": "string"
+        },
+        "args": {
+          "$ref": "#/$defs/QualityArgs"
+        }
+      },
+      "required": [
+        "id",
+        "tool",
+        "args"
+      ],
+      "title": "QualityStep",
+      "type": "object"
+    },
+    "Sort": {
+      "additionalProperties": false,
+      "properties": {
+        "column": {
+          "maxLength": 128,
+          "minLength": 1,
+          "title": "Column",
+          "type": "string"
+        },
+        "direction": {
+          "enum": [
+            "asc",
+            "desc"
+          ],
+          "title": "Direction",
+          "type": "string"
+        }
+      },
+      "required": [
+        "column",
+        "direction"
+      ],
+      "title": "Sort",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "dataset_fingerprint": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "title": "Dataset Fingerprint",
+      "type": "string"
+    },
+    "question": {
+      "maxLength": 2000,
+      "minLength": 1,
+      "title": "Question",
+      "type": "string"
+    },
+    "status": {
+      "enum": [
+        "ready",
+        "needs_clarification",
+        "unsupported"
+      ],
+      "title": "Status",
+      "type": "string"
+    },
+    "clarification": {
+      "anyOf": [
+        {
+          "maxLength": 800,
+          "minLength": 1,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Clarification"
+    },
+    "steps": {
+      "items": {
+        "discriminator": {
+          "mapping": {
+            "aggregate": "#/$defs/AggregateStep",
+            "check_quality": "#/$defs/QualityStep",
+            "describe_dataset": "#/$defs/DescribeStep",
+            "filter_rows": "#/$defs/FilterStep",
+            "make_chart": "#/$defs/ChartStep"
+          },
+          "propertyName": "tool"
+        },
+        "oneOf": [
+          {
+            "$ref": "#/$defs/DescribeStep"
+          },
+          {
+            "$ref": "#/$defs/FilterStep"
+          },
+          {
+            "$ref": "#/$defs/AggregateStep"
+          },
+          {
+            "$ref": "#/$defs/QualityStep"
+          },
+          {
+            "$ref": "#/$defs/ChartStep"
+          }
+        ]
+      },
+      "maxItems": 8,
+      "title": "Steps",
+      "type": "array"
+    }
+  },
+  "required": [
+    "schema_version",
+    "dataset_fingerprint",
+    "question",
+    "status",
+    "steps"
+  ],
+  "title": "Plan",
+  "type": "object"
+}

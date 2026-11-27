@@ -1,0 +1,20 @@
+{
+  "english": [
+    "How many rows?",
+    "Describe the dataset",
+    "Show missing values",
+    "Check full-row duplicates",
+    "Check duplicate keys by order_id",
+    "Show rows where status = paid",
+    "What is the total amount by region?",
+    "What is the mean amount by product?",
+    "Top 2 region by total amount",
+    "Chart the total amount by region",
+    "Histogram of units"
+  ],
+  "german": [
+    "Wie viele Zeilen?",
+    "Summe von amount nach region",
+    "Zeige Zeilen mit status = pending"
+  ]
+}

@@ -1,0 +1,113 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "Condition": {
+      "additionalProperties": false,
+      "properties": {
+        "column": {
+          "maxLength": 128,
+          "minLength": 1,
+          "title": "Column",
+          "type": "string"
+        },
+        "operator": {
+          "enum": [
+            "eq",
+            "ne",
+            "lt",
+            "lte",
+            "gt",
+            "gte",
+            "in",
+            "not_in",
+            "is_null",
+            "not_null",
+            "contains"
+          ],
+          "title": "Operator",
+          "type": "string"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "boolean"
+            },
+            {
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "boolean"
+                  }
+                ]
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Value"
+        }
+      },
+      "required": [
+        "column",
+        "operator"
+      ],
+      "title": "Condition",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "input_ref": {
+      "maxLength": 40,
+      "minLength": 1,
+      "title": "Input Ref",
+      "type": "string"
+    },
+    "combination": {
+      "default": "all",
+      "enum": [
+        "all",
+        "any"
+      ],
+      "title": "Combination",
+      "type": "string"
+    },
+    "conditions": {
+      "items": {
+        "$ref": "#/$defs/Condition"
+      },
+      "maxItems": 10,
+      "minItems": 1,
+      "title": "Conditions",
+      "type": "array"
+    },
+    "preview_limit": {
+      "default": 20,
+      "maximum": 50,
+      "minimum": 0,
+      "title": "Preview Limit",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "input_ref",
+    "conditions"
+  ],
+  "title": "FilterArgs",
+  "type": "object"
+}

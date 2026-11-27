@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Analyze a local CSV with fixed, inspectable tools.">
+  <title>CSV Analysis Agent</title>
+  <link rel="stylesheet" href="/static/base.css">
+  <link rel="stylesheet" href="/static/app.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <header class="site-header"><div class="container">
+    <a class="brand" href="/" aria-label="CSV Analysis Agent home"><span aria-hidden="true">▤</span> CSV Analysis Agent</a>
+    <a href="/docs">API reference</a>
+  </div></header>
+  <main>
+    <section class="intro">
+      <p id="mode-label" class="mode" aria-live="polite">Checking analysis mode…</p>
+      <h1>Get answers from a CSV</h1>
+      <p class="lede">Inspect a dataset, ask a question, and see the calculations behind the result.</p>
+    </section>
+
+    <div id="notice" class="notice" role="alert" tabindex="-1" hidden></div>
+    <p id="progress" class="hint" role="status" hidden></p>
+
+    <div class="workspace">
+      <div class="stack">
+        <section class="card" aria-labelledby="dataset-title">
+          <div class="toolbar"><h2 id="dataset-title">Dataset</h2><button id="example" class="secondary" type="button" disabled>Load example</button></div>
+          <form id="upload">
+            <label for="csv-file">Upload a CSV</label>
+            <input id="csv-file" type="file" accept=".csv,.txt,.tsv,text/csv,text/plain,text/tab-separated-values" aria-describedby="upload-limit" required>
+            <small id="upload-limit">UTF-8 · 5 MiB · 100,000 rows · 200 columns · 2,000,000 cells</small>
+            <details>
+              <summary>Import options</summary>
+              <label for="delimiter">Field delimiter</label>
+              <select id="delimiter"><option value="">Detect automatically</option><option value=",">Comma</option><option value=";">Semicolon</option><option value="tab">Tab</option></select>
+            </details>
+            <div class="actions upload-actions">
+              <button id="upload-button" type="submit" disabled>Upload CSV</button>
+              <button id="cancel-upload" type="button" class="secondary" hidden>Cancel upload</button>
+              <progress id="upload-progress" max="100" hidden aria-label="Upload progress"></progress>
+            </div>
+          </form>
+          <div id="current" class="current" hidden>
+            <label for="dataset-list">Current dataset</label>
+            <select id="dataset-list"></select>
+            <p id="dataset-metadata" class="hint"></p>
+            <button id="delete" type="button" class="danger">Delete dataset</button>
+          </div>
+        </section>
+
+        <section id="inspect" class="card" aria-labelledby="inspect-title" hidden>
+          <h2 id="inspect-title">Inspect data</h2>
+          <p id="schema-hint" class="hint"></p>
+          <details id="profile-details">
+            <summary>Column profile and missing values</summary>
+            <div id="profile"></div>
+          </details>
+          <details id="preview-details">
+            <summary>Raw data preview</summary>
+            <div id="preview"></div>
+          </details>
+          <details id="schema-details">
+            <summary>Review schema</summary>
+            <form id="schema-form">
+              <p class="hint">Choose column types explicitly. Choose the decimal separator and date order, such as %d/%m/%Y or %m/%d/%Y.</p>
+              <div class="schema-options">
+                <div>
+                  <label for="decimal">Decimal separator</label>
+                  <select id="decimal"><option value="">Choose a separator</option><option value=".">Dot (1.25)</option><option value=",">Comma (1,25)</option></select>
+                </div>
+                <div>
+                  <label for="thousands">Thousands separator</label>
+                  <select id="thousands"><option value="">Disabled</option><option value=",">Comma</option><option value=".">Dot</option><option value=" ">Space</option><option value="'">Apostrophe</option></select>
+                </div>
+                <div>
+                  <label for="date-format">Date format</label>
+                  <input id="date-format" value="%Y-%m-%d" maxlength="48" required>
+                </div>
+                <div>
+                  <label for="null-markers">Extra missing-value markers</label>
+                  <input id="null-markers" maxlength="128" placeholder="Comma-separated exact strings">
+                </div>
+              </div>
+              <label class="check"><input id="blank-null" type="checkbox" checked> Empty fields are missing</label>
+              <div id="schema-columns" class="schema-columns"></div>
+              <div class="actions">
+                <button id="use-proposals" type="button" class="secondary">Use proposed types</button>
+                <button id="save-schema" type="submit">Apply schema</button>
+              </div>
+            </form>
+          </details>
+        </section>
+      </div>
+
+      <div class="stack">
+        <section class="card" aria-labelledby="question-title">
+          <h2 id="question-title">Ask a question</h2>
+          <p class="hint">Offline rules support counts, filters, totals, averages, groups, missing values, duplicates and charts. Use column names as displayed.</p>
+          <form id="ask">
+            <label for="sample">Sample questions</label>
+            <select id="sample"><option value="">Choose an English or German example</option></select>
+            <label for="question">Analysis question</label>
+            <textarea id="question" maxlength="2000" required placeholder="What is the total amount by region?"></textarea>
+            <div id="provider-control" hidden>
+              <label for="provider">Analysis mode</label>
+              <select id="provider"><option value="demo">Offline rules</option><option value="openai_compatible">Live AI</option></select>
+              <p id="provider-disclosure" class="hint" hidden>Live AI sends the question, column metadata, and bounded result evidence to the configured provider. Result labels may contain sensitive data. Raw rows are excluded.</p>
+            </div>
+            <button id="run" type="submit" disabled>Run analysis</button>
+          </form>
+        </section>
+        <section id="result" class="card" aria-labelledby="result-title">
+          <h2 id="result-title">Analysis result</h2>
+          <p id="empty" class="hint">Load the example or upload a CSV, then ask a question.</p>
+          <div id="output" hidden></div>
+        </section>
+      </div>
+    </div>
+  </main>
+</body>
+</html>

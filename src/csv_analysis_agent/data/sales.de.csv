@@ -1,0 +1,4 @@
+order_id;date;region;amount;notes
+0001;01.06.2026;DE;1.234,50;"Abholung; vormittags"
+0002;02.06.2026;AT;0,25;NA
+0003;03.06.2026;DE;;Offen

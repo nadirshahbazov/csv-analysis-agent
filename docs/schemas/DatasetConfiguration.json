@@ -1,0 +1,147 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "ColumnConfiguration": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "maxLength": 128,
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "type": {
+          "enum": [
+            "string",
+            "integer",
+            "decimal",
+            "boolean",
+            "date"
+          ],
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "type"
+      ],
+      "title": "ColumnConfiguration",
+      "type": "object"
+    },
+    "ImportOptions": {
+      "additionalProperties": false,
+      "properties": {
+        "encoding": {
+          "default": "utf-8",
+          "enum": [
+            "utf-8",
+            "utf-8-sig"
+          ],
+          "title": "Encoding",
+          "type": "string"
+        },
+        "delimiter": {
+          "anyOf": [
+            {
+              "enum": [
+                ",",
+                ";",
+                "\t"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Delimiter"
+        },
+        "decimal_separator": {
+          "anyOf": [
+            {
+              "enum": [
+                ".",
+                ","
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Decimal Separator"
+        },
+        "thousands_separator": {
+          "anyOf": [
+            {
+              "enum": [
+                ",",
+                ".",
+                " ",
+                "'"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Thousands Separator"
+        },
+        "null_markers": {
+          "items": {
+            "maxLength": 128,
+            "type": "string"
+          },
+          "maxItems": 25,
+          "title": "Null Markers",
+          "type": "array"
+        },
+        "date_format": {
+          "default": "%Y-%m-%d",
+          "maxLength": 48,
+          "minLength": 1,
+          "title": "Date Format",
+          "type": "string"
+        }
+      },
+      "title": "ImportOptions",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "1.0",
+      "default": "1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "import_options": {
+      "$ref": "#/$defs/ImportOptions"
+    },
+    "columns": {
+      "anyOf": [
+        {
+          "items": {
+            "$ref": "#/$defs/ColumnConfiguration"
+          },
+          "maxItems": 200,
+          "minItems": 1,
+          "type": "array"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Columns"
+    }
+  },
+  "title": "DatasetConfiguration",
+  "type": "object"
+}
