@@ -13,7 +13,7 @@ See [evaluation](EVALUATION.md) for the fixture methodology and specific results
 | A §§4, 7–8 | Reproducible distribution and ordinary quality checks | `pyproject.toml`, `uv.lock`, `.github/workflows/ci.yml` | Frozen dependencies, Ruff, pytest, sdist/wheel and fresh wheel install | Passed |
 | A §§5, 7 | Real provider adapter and response validation | `provider.py` | Controlled compatible HTTP responses and errors | Passed with simulated transport |
 | A §§4, 10 | Local container packaging | `Dockerfile`, `compose.yaml`, `scripts/container-smoke.sh` | Nonroot startup, health, domain API, demo and shutdown | Passed |
-| A §§9–10 | Public repository and versioned release | GitHub | Creation, push, public clone, Actions and release publication | Publication status is recorded on GitHub |
+| A §§9–10 | Public repository and versioned release | GitHub | Creation, push, public clone, Actions and release publication | Blocked. GitHub repository creation returned HTTP 403 (Resource not accessible by integration). |
 
 ## Observed checks
 
@@ -24,11 +24,11 @@ See [evaluation](EVALUATION.md) for the fixture methodology and specific results
 - Distribution: built a wheel and source distribution. Installed the wheel into a clean
   virtual environment outside the checkout and exercised its demo, a fresh input,
   health endpoint, packaged browser assets and OpenAPI schema.
-- Clean source checkout: Passed in a fresh clone from the committed local repository.
+- Clean source checkout: Passed in a fresh clone of the local Git repository. Public clone not run because GitHub denied creation.
 - Docker: Passed. The Docker build used a trusted CA supplied as a BuildKit
   secret because this environment's HTTPS proxy uses an additional trust root.
 - Live provider: not run — no authorized provider available.
-- GitHub Actions: Configured in CI workflow.
+- GitHub Actions: Not run — the GitHub repository could not be created.
 - Secret review: Gitleaks and inspection of tracked paths. Synthetic examples and
   screenshots are the only application data included.
 
