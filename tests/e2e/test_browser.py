@@ -10,7 +10,7 @@ from urllib.request import urlopen
 
 import pytest
 import uvicorn
-from playwright.sync_api import Browser, Page, expect
+from playwright.sync_api import Browser, Locator, Page, Route, expect
 
 from csv_analysis_agent.app import create_app
 
@@ -83,10 +83,27 @@ def test_offline_chart_evidence_download_and_deletion(page: Page, address: str):
     assert page.request.get(downloaded.url).status == 404
 
 
+def press_enter(page: Page, button: Locator):
+    expect(button).to_be_enabled()
+    button.focus()
+    expect(button).to_be_focused()
+    page.keyboard.press("Enter")
+
+
 def test_keyboard_failure_recovery_and_narrow_layout(browser: Browser, address: str):
     page = browser.new_page(viewport={"width": 390, "height": 852})
     try:
-        page.goto(address)
+        # The navigation can finish before the session returns its CSRF token.
+        sessions: list[Route] = []
+
+        def hold_session(route: Route):
+            sessions.append(route)
+
+        page.route("**/api/v1/sessions", hold_session)
+        with page.expect_request("**/api/v1/sessions"):
+            page.goto(address)
+        upload = page.get_by_role("button", name="Upload CSV")
+        expect(upload).to_be_disabled()
         page.get_by_label("Upload a CSV").set_input_files(
             {
                 "name": "broken.csv",
@@ -94,29 +111,25 @@ def test_keyboard_failure_recovery_and_narrow_layout(browser: Browser, address: 
                 "buffer": b"broken,broken\n1,2\n",
             }
         )
-        upload = page.get_by_role("button", name="Upload CSV")
-        upload.focus()
-        page.keyboard.press("Enter")
+        sessions[0].continue_()
+        press_enter(page, upload)
         expect(page.get_by_role("alert")).to_contain_text("nonempty and unique")
         expect(page.get_by_role("alert")).to_be_focused()
 
         load = page.get_by_role("button", name="Load example")
-        load.focus()
-        page.keyboard.press("Enter")
+        press_enter(page, load)
         expect(page.get_by_text("8 rows · 9 columns", exact=False)).to_be_visible()
         expect(page.get_by_role("alert")).to_be_hidden()
 
         question = page.get_by_label("Analysis question")
         question.fill("Predict revenue")
         run = page.get_by_role("button", name="Run analysis")
-        run.focus()
-        page.keyboard.press("Enter")
+        press_enter(page, run)
         expect(
             page.get_by_role("heading", name="Question outside this mode’s scope")
         ).to_be_visible()
         question.fill("How many rows?")
-        run.focus()
-        page.keyboard.press("Enter")
+        press_enter(page, run)
         expect(
             page.get_by_role("region", name="Result table 1").get_by_role("cell", name="8")
         ).to_be_visible()
