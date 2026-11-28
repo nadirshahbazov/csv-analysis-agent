@@ -2,7 +2,7 @@
 
 Stelle Fragen zu einer CSV-Datei und prüfe, aus welchen Schritten und Datenzeilen die Ergebnisse stammen.
 
-![CSV Analysis Agent mit Diagramm und Tabelle der regionalen Summen aus synthetischen Verkaufsdaten](docs/screenshots/workflow.png)
+![CSV Analysis Agent mit Diagramm und Tabelle der regionalen Summen aus synthetischen Verkaufsdaten](docs/screenshots/regional-totals.png)
 
 *Das Verkaufsbeispiel ergibt 100,00 für AZ und 70,00 für DE. Die Oberfläche zeigt das Diagramm, die Ergebnistabelle und die Exportoptionen.*
 

@@ -2,7 +2,7 @@
 
 Analyze a CSV and trace each result back to the operations and rows behind it.
 
-![CSV Analysis Agent displaying a chart and table of regional totals from the synthetic sales sample](docs/screenshots/workflow.png)
+![CSV Analysis Agent displaying a chart and table of regional totals from the synthetic sales sample](docs/screenshots/regional-totals.png)
 
 *The sales sample returns totals of 100.00 for AZ and 70.00 for DE. The chart, result table, and export controls share the same analysis.*
 
