@@ -2,12 +2,21 @@
 
 Importiere eine lokale CSV-Datei, stelle eine Frage und prüfe Zahlen, Tabellen und Belege. Der Modus **Offline rules** berechnet Ergebnisse lokal und benötigt keinen API-Schlüssel.
 
-```bash
-uv sync --frozen
-uv run csv-agent serve
-```
+1. **Installieren.** Öffne ein Terminal im Repository-Ordner. Du brauchst Python 3.12 und uv. [uv installieren](https://docs.astral.sh/uv/getting-started/installation/)
 
-Öffne [http://127.0.0.1:8000](http://127.0.0.1:8000) und klicke auf **Load example**. Die Frage `Summe von amount nach region` ergibt für die Beispieldaten **AZ 100.00** und **DE 70.00**. Auch `Wie viele Zeilen?` oder `Zeige Zeilen mit status = pending` funktionieren.
+   ```bash
+   uv sync --frozen --no-dev
+   ```
+
+2. **Starten.** Warte auf `Uvicorn running on http://127.0.0.1:8000` und lasse das Terminal geöffnet. Mit **Strg+C** beendest du den Server.
+
+   ```bash
+   uv run --frozen --no-dev csv-agent serve
+   ```
+
+3. **Ausprobieren.** Gib `http://127.0.0.1:8000` im Browser auf dem Computer ein, auf dem der Server läuft. Klicke auf **Load example** und stelle die Frage `Summe von amount nach region`. Klicke auf **Run analysis**, um die Summen **AZ 100.00** und **DE 70.00** zu sehen.
+
+Ist Port 8000 belegt, starte den Server mit `uv run --frozen --no-dev csv-agent serve --port 8010`. Warte auf die Startmeldung und gib `http://127.0.0.1:8010` im Browser ein.
 
 ```bash
 uv run csv-agent demo --output-dir ./artifacts/demo

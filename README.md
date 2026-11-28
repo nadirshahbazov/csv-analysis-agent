@@ -2,29 +2,54 @@
 
 CSV Analysis Agent imports one CSV, answers supported analytical questions, and links each computed fact to the operation and rows that support it. It runs on your computer in a browser or from the command line.
 
-![CSV Analysis Agent showing the built-in example](docs/screenshots/workflow.png)
+[Run locally](#run-locally-in-offline-mode) to try the built-in sales example.
 
-## Start in offline mode
+![CSV Analysis Agent showing the built-in sales data, a regional totals chart, and the result table](docs/screenshots/workflow.png)
 
-Install Python 3.12 and [uv](https://docs.astral.sh/uv/), then run from this repository.
+## Run locally in offline mode
+
+1. **Install.** With Git, Python 3.12, and uv installed, run these commands in a terminal. If you already have the repository, run the last command from its folder. [Install uv](https://docs.astral.sh/uv/getting-started/installation/)
+
+   ```sh
+   git clone https://github.com/nadirshahbazov/csv-analysis-agent.git
+   cd csv-analysis-agent
+   uv sync --frozen --no-dev
+   ```
+
+2. **Start the server.** Run the following command from the same folder. Wait for the terminal to show `Uvicorn running on http://127.0.0.1:8000`. Keep it open while you use the app. Press **Ctrl+C** when finished.
+
+   ```sh
+   uv run --frozen --no-dev csv-agent serve
+   ```
+
+3. **Use the app.** Copy `http://127.0.0.1:8000` into a browser on the computer
+   running the server. If you started it on a remote machine, use a browser
+   there or run the setup on your computer. The page shows **CSV Analysis Agent**
+   in **Offline rules** mode, which requires no API key. Select **Load example**,
+   choose **Chart the total amount by region** under **Sample questions**, then
+   select **Run analysis**. The chart and table show **AZ 100.00** and **DE 70.00**.
+   Open **Operation trace and evidence** to see how the totals were calculated.
+
+### If the page does not open
+
+Check the address in the startup terminal. Add `/healthz` to that address to
+check the connection. The running app returns `{"status":"ok"}`. If startup
+reports that port 8000 is in use, run the command below and open
+`http://127.0.0.1:8010` after it starts.
 
 ```sh
-uv sync --frozen
-uv run csv-agent serve --host 127.0.0.1 --port 8000
+uv run --frozen --no-dev csv-agent serve --port 8010
 ```
 
-Open [the local application](http://127.0.0.1:8000). The default **Offline rules**
-mode uses deterministic logic and requires no API key. **Live AI** is optional.
+For example, run CSV Analysis Agent on 8000, Requirements-to-Tasks Agent on
+8001, and SQL Code Review Agent on 8002 if those ports are free.
 
-Select **Load example** and ask “What is the total amount by region?”
-The eight-row synthetic sales file returns **AZ 100.00** and **DE 70.00**, with one
-missing amount. Ask “Chart the total amount by region” for a PNG and inspect the
-analysis trace before exporting the table. In German, try “Wie viele Zeilen gibt es?”
+## Try the CLI demo
 
-For a command-line demonstration that writes no data to the server:
+For a command-line demonstration, run this from the repository folder. The demo writes local files and exits.
 
 ```sh
-uv run csv-agent demo --output-dir ./artifacts/demo
+uv run --frozen --no-dev csv-agent demo --output-dir ./artifacts/demo
 ```
 
 ## CLI and HTTP
@@ -37,8 +62,8 @@ uv run csv-agent evaluate --suite evals/cases.json --output ./artifacts/evaluati
 ```
 
 Run `uv run csv-agent --help` for commands and `--help` on a subcommand for
-its options. The running app provides [local OpenAPI documentation](http://127.0.0.1:8000/docs)
-and [health](http://127.0.0.1:8000/healthz).
+its options. Add `/docs` to the running server address for its OpenAPI
+documentation.
 
 CLI exits with 0 on success, 1 for a failed evaluation or unexpected error,
 2 for invalid input, 3 for an unsupported question or clarification, and 4 for
@@ -50,9 +75,11 @@ a provider failure. JSON mode sends parseable JSON to standard output.
 docker compose up --build
 ```
 
-Compose publishes to loopback on port 8000. If running all three portfolio
-apps together, keep the CSV agent on 8000, use 8001 for requirements, and
-8002 for SQL. Pass `--port` to the CLI or set `HOST_PORT` for Compose.
+Compose publishes the app on loopback port 8000 of the Docker host. Use a
+different host port when the Python server or another app already uses 8000.
+Pass `--port` to the Python CLI or set `HOST_PORT` for Compose. Open
+`http://127.0.0.1:8000` on the Docker host once Compose reports startup,
+adjusting the port if needed.
 
 ## Live AI
 
