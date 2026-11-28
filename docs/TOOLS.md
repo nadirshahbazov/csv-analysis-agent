@@ -12,13 +12,13 @@ The tools share the [Plan schema](schemas/Plan.json). Each step refers to `datas
 
 Typed filters use JSON integers and booleans, dot-decimal strings, ISO dates, and exact strings. `contains` is literal. Missing values match only explicit null checks, including when the operand is `ne` or `not_in`. Missing keys form a group. Sorts use ascending grouping keys as deterministic tie-breakers and put null values last in either direction.
 
-Sums retain exact decimal scale and aggregate integer values with Python integers. Means exclude missing values and use six-place half-even rounding. All-null sums and means are null. Integer, decimal and boolean calculations use the typed view. Decimal values in JSON are strings, as indicated by the table's column types. Chart rendering uses a display-only numerical conversion and the associated table remains authoritative.
+Sums retain exact decimal scale and aggregate integer values with Python integers. Means exclude missing values and use six-place half-even rounding. All-null sums and means are null. Integer, decimal and boolean calculations use the typed view. Decimal values in JSON are strings, as indicated by the table's column types. The browser preserves the digits of integers outside JavaScript's safe range. Chart rendering uses a display-only numerical conversion and the associated table remains authoritative.
 
-Quality row references start at one for data records, excluding the header and physically blank records. Full-row duplicate checks compare raw field strings. Key checks compare typed values and report incomplete key components separately. Failed type conversions leave the previous valid view in place and retain bounded diagnostic samples until a successful schema revision.
+Quality row references start at one for data records, excluding the header and physically blank records. Full-row duplicate checks compare raw field strings. Key checks compare typed values and report incomplete key components separately. Failed type conversions leave the previous valid view in place and retain affected-row counts and bounded diagnostic samples until a successful schema revision. Filtered quality checks count every failed cell in the selected rows, even if its error sample was omitted.
 
 ## Offline question patterns
 
-Replace column names and values with exact names and literals from the current dataset. The grammar accepts common English and German variants.
+Replace column names and values with exact names and literals from the current dataset. Use the displayed case when two column names differ only by case. The grammar accepts common English and German variants.
 
 | Work | Example |
 |---|---|

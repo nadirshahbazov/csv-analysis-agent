@@ -31,6 +31,22 @@ from .tools import (
 MAX_TOOLS = 8
 MAX_REPAIRS = 2
 DEADLINE = 60
+NUMBER_WORDS = frozenset(
+    """
+    zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen
+    sixteen seventeen eighteen nineteen twenty thirty forty fifty sixty seventy eighty ninety
+    hundred hundreds thousand thousands million millions billion billions trillion trillions
+    dozen dozens half halves quarter quarters percent
+    null eins zwei drei vier fünf sechs sieben acht neun zehn elf zwölf dreizehn vierzehn
+    fünfzehn sechzehn siebzehn achtzehn neunzehn zwanzig dreißig vierzig fünfzig sechzig
+    siebzig achtzig neunzig hundert tausend million millionen milliarde milliarden
+    dutzend hälfte viertel prozent
+    """.casefold().split()
+)
+GERMAN_COMPOUND_NUMBER = re.compile(
+    r"\b(?:ein|zwei|drei|vier|fünf|sechs|sieben|acht|neun)und"
+    r"(?:zwanzig|dreissig|vierzig|fünfzig|sechzig|siebzig|achtzig|neunzig)\b"
+)
 
 
 def validate_plan(dataset: Dataset, plan: Plan, question: str | None = None) -> None:
@@ -341,9 +357,12 @@ def _interpret(analysis: Analysis, provider: Provider):
     ]
     answer = provider.complete(messages, Explanation)
     known = {entry["id"] for entry in evidence}
-    spelled = r"\b(?:zero|one|two|three|four|five|six|seven|eight|nine|ten|hundred|thousand|million|billion|prozent|hundert|tausend|millionen)\b"
-    if not set(answer.evidence_ids).issubset(known) or re.search(
-        r"\d|" + spelled, answer.text, flags=re.I
+    text = answer.text.casefold()
+    if (
+        not set(answer.evidence_ids).issubset(known)
+        or any(char.isnumeric() for char in text)
+        or NUMBER_WORDS.intersection(re.findall(r"\b[^\W\d_]+\b", text))
+        or GERMAN_COMPOUND_NUMBER.search(text)
     ):
         raise invalid("The explanation included unsupported numerical claims or references.")
     return answer.text

@@ -174,3 +174,42 @@ def test_uploaded_locale_schema_revision_and_inert_cells(page: Page, address: st
     expect(
         page.get_by_role("region", name="Result table 1").get_by_text("3.75", exact=True)
     ).to_be_visible()
+
+
+def test_large_integer_profile_results_and_download_remain_exact(page: Page, address: str):
+    largest = "9223372036854775807"
+    total = "18446744073709551614"
+    page.goto(address)
+    page.get_by_label("Upload a CSV").set_input_files(
+        {
+            "name": "exact-integers.csv",
+            "mimeType": "text/csv",
+            "buffer": f'units,memo\n{largest},"literal ""{largest}"""\n{largest},plain\n'.encode(),
+        }
+    )
+    page.get_by_role("button", name="Upload CSV").click()
+    expect(page.get_by_text("2 rows · 2 columns", exact=False)).to_be_visible()
+    page.get_by_text("Raw data preview", exact=True).click()
+    expect(
+        page.get_by_role("region", name="Raw data preview").get_by_text(f'literal "{largest}"')
+    ).to_be_visible()
+    page.get_by_text("Review schema", exact=True).click()
+    page.get_by_role("button", name="Use proposed types").click()
+    expect(page.get_by_label("units", exact=True)).to_have_value("integer")
+    page.get_by_role("button", name="Apply schema").click()
+    expect(
+        page.get_by_text("The typed view uses the confirmed schema.", exact=False)
+    ).to_be_visible()
+    page.get_by_text("Column profile and missing values", exact=True).click()
+    profile = page.get_by_role("region", name="Schema and missing values")
+    expect(profile.get_by_role("cell", name=largest, exact=True)).to_have_count(2)
+
+    page.get_by_label("Analysis question").fill("Total units")
+    page.get_by_role("button", name="Run analysis").click()
+    result = page.get_by_role("region", name="Result table 1", exact=True)
+    expect(result.get_by_role("cell", name=total, exact=True)).to_be_visible()
+    with page.expect_download() as exported:
+        page.get_by_role("link", name="Download JSON").click()
+    document = exported.value.path().read_text()
+    assert f'"total": {total}' in document
+    assert json.loads(document)["tables"][0]["rows"] == [{"total": int(total)}]

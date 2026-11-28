@@ -46,6 +46,21 @@ function apiError(data) {
   });
 }
 
+function parseResponse(text) {
+  // Read complete string or number tokens so digits inside quoted text are preserved.
+  // Keep unsafe integer tokens as display strings before JSON.parse can round them.
+  const tokens = /"(?:[^"\\]|\\[\s\S])*"|-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?/g;
+  const precise = text.replace(tokens, (token) => {
+    if (token.startsWith('"') || /[.eE]/.test(token) || Number.isSafeInteger(Number(token))) return token;
+    return JSON.stringify(token);
+  });
+  try {
+    return JSON.parse(precise);
+  } catch {
+    throw apiError();
+  }
+}
+
 async function request(path, {method = "GET", body} = {}) {
   const headers = {};
   if (method !== "GET" && state.csrf) headers["X-CSRF-Token"] = state.csrf;
@@ -55,7 +70,7 @@ async function request(path, {method = "GET", body} = {}) {
   }
   const response = await fetch(path, {method, headers, body, credentials: "same-origin"});
   if (response.status === 204) return null;
-  const data = await response.json();
+  const data = parseResponse(await response.text());
   if (!response.ok) throw apiError(data);
   return data;
 }
@@ -271,7 +286,6 @@ function upload(file, options) {
     state.upload = xhr;
     xhr.open("POST", "/api/v1/datasets");
     xhr.setRequestHeader("X-CSRF-Token", state.csrf);
-    xhr.responseType = "json";
     const progress = get("upload-progress");
     const cancel = get("cancel-upload");
     progress.removeAttribute("value");
@@ -280,8 +294,13 @@ function upload(file, options) {
       if (event.lengthComputable) progress.value = (event.loaded / event.total) * 100;
     });
     xhr.addEventListener("load", () => {
-      if (xhr.status >= 200 && xhr.status < 300) resolve(xhr.response);
-      else reject(apiError(xhr.response));
+      try {
+        const data = parseResponse(xhr.responseText);
+        if (xhr.status < 200 || xhr.status >= 300) throw apiError(data);
+        resolve(data);
+      } catch (error) {
+        reject(error);
+      }
     });
     xhr.addEventListener("error", () => reject(new Error("The upload failed. Check the local server and retry.")));
     xhr.addEventListener("abort", () => reject(new DOMException("Upload cancelled", "AbortError")));

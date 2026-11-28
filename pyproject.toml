@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "csv-analysis-agent"
-version = "0.1.0"
+version = "0.1.1"
 description = "Inspect and analyse CSV files using bounded tools, computed evidence and chart exports."
 readme = "README.md"
 requires-python = ">=3.12,<3.13"

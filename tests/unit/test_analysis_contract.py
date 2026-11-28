@@ -6,6 +6,7 @@ import io
 import pytest
 from pydantic import ValidationError
 
+from csv_analysis_agent.agent import analyze
 from csv_analysis_agent.errors import AppError
 from csv_analysis_agent.evaluation import (
     _aggregate,
@@ -228,6 +229,56 @@ def test_schema_rejection_preserves_previous_fingerprint_and_diagnostics():
     assert revised.fingerprint != fingerprint
     assert revised.typed["units"].tolist() == [1, None]
     assert _quality(revised, ["type_errors"])[0]["count"] == 0
+
+
+@pytest.mark.parametrize(("sample_limit", "row_refs"), [(0, []), (1, [52]), (2, [52, 53])])
+def test_filtered_conversion_error_count_does_not_depend_on_sample(sample_limit, row_refs):
+    raw = b"group,amount,units\n" + b"other,invalid,invalid\n" * 51 + b"selected,bad,bad\n" * 2
+    initial = import_dataset(raw, "filtered-diagnostics.csv")
+    schema = DatasetConfiguration.model_validate(
+        {
+            "columns": [
+                {"name": "group", "type": "string"},
+                {"name": "amount", "type": "integer"},
+                {"name": "units", "type": "integer"},
+            ]
+        }
+    )
+    with pytest.raises(AppError, match="schema"):
+        initial.reconfigure(schema)
+    result = _run(
+        initial,
+        _filter("group", "eq", value="selected"),
+        _step(
+            "check_quality",
+            {"checks": ["type_errors"], "sample_limit": sample_limit},
+            ref="filtered",
+        ),
+    )
+    (observation,) = result.evidence[-1].details["observations"]
+    assert observation["count"] == 4
+    assert observation["row_refs"] == row_refs
+    assert observation["samples"] == []
+    assert observation["truncated"] is True
+
+
+def test_demo_uses_exact_column_case_and_avoids_aggregate_output_name_collision():
+    fixture = dataset(
+        "total,amount,Amount\nwest,3,5\neast,10,2\n",
+        {"total": "string", "amount": "integer", "Amount": "integer"},
+    )
+    assert _records(analyze(fixture, "Total Amount")) == [{"total": 7}]
+    assert _records(analyze(fixture, "Top 1 total by total amount")) == [
+        {"total": "east", "total_value": 10}
+    ]
+
+
+@pytest.mark.parametrize("comparison", ["= James'", """contains "James'" """])
+def test_demo_preserves_literal_apostrophe_in_filter_operand(comparison):
+    fixture = dataset("label\nJames'\nJames\n", {"label": "string"})
+    assert _records(analyze(fixture, f"Show rows where label {comparison}")) == [
+        {"label": "James'"}
+    ]
 
 
 def test_histogram_counts_whole_filtered_view_and_discloses_missing_rows():

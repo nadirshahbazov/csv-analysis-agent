@@ -50,6 +50,31 @@ def test_provider_schema_repair_and_grounded_interpretation():
 
 
 @pytest.mark.parametrize(
+    "narration",
+    ["The total is twenty dollars.", "The total is Ⅳ dollars.", "The total is einundzwanzig."],
+)
+def test_provider_explanation_rejects_spelled_and_unicode_quantities(narration):
+    fixture = _sample()
+    question = "What is the total amount?"
+    plan = _plan(fixture, _aggregate(_metric("sum", "amount")), question=question).model_dump(
+        mode="json", exclude_unset=True
+    )
+
+    def respond(request):
+        data = json.loads(json.loads(request.content)["messages"][-1]["content"])
+        if "evidence" not in data:
+            return _completion(plan)
+        return _completion({"text": narration, "evidence_ids": [data["evidence"][0]["id"]]})
+
+    result = analyze(fixture, question, mode="openai_compatible", provider=_mock_provider(respond))
+    assert result.mode == "openai_compatible"
+    assert result.execution.model_calls == 2
+    assert result.tables[0].rows == [{"value": "170.00"}]
+    assert narration not in result.explanation
+    assert any("grounding checks" in warning for warning in result.warnings)
+
+
+@pytest.mark.parametrize(
     ("status", "code", "attempts"),
     [(401, "PROVIDER_AUTH", 1), (429, "PROVIDER_RATE_LIMIT", 2)],
 )

@@ -53,7 +53,7 @@ def create_app(
 
     app = FastAPI(
         title="CSV Analysis Agent",
-        version="0.1.0",
+        version="0.1.1",
         docs_url=None,
         redoc_url=None,
         lifespan=lifespan,

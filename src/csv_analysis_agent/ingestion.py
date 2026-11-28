@@ -3,8 +3,9 @@
 import hashlib
 import json
 import re
+from collections import Counter
 from collections.abc import Iterator, Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from datetime import date, datetime
 from decimal import Decimal
 from pathlib import PurePath
@@ -37,7 +38,9 @@ def _limit_error(message: str) -> AppError:
     return AppError("input_limit", message, status_code=413)
 
 
-def _records(text: str, delimiter: str) -> Iterator[tuple[int, tuple[str, ...]]]:
+def _records(
+    text: str, delimiter: str, *, partial: bool = False
+) -> Iterator[tuple[int, tuple[str, ...]]]:
     """Return strict CSV records; an empty tuple denotes a blank physical record."""
     field_chars: list[str] = []
     cells: list[str] = []
@@ -98,6 +101,8 @@ def _records(text: str, delimiter: str) -> Iterator[tuple[int, tuple[str, ...]]]
         else:
             state = "plain"
             append_char(char)
+    if partial:
+        return
     if state == "quoted":
         raise AppError(
             "malformed_csv",
@@ -111,22 +116,19 @@ def _records(text: str, delimiter: str) -> Iterator[tuple[int, tuple[str, ...]]]
 
 def _delimiter(text: str) -> str:
     sample = text[:65_536]
-    # Discard the incomplete tail. Complete logical records may include physical line breaks.
-    sample_complete = len(text) <= len(sample)
+    # A bounded sample can end inside a quoted multi-line record.
+    partial = len(sample) < len(text)
     candidates: list[tuple[str, int]] = []
     for delimiter in SUPPORTED_DELIMITERS:
         widths = []
         try:
-            for _, cells in _records(sample, delimiter):
+            for _, cells in _records(sample, delimiter, partial=partial):
                 if cells:
                     widths.append(len(cells))
                 if len(widths) >= 20:
                     break
         except AppError:
-            if sample_complete:
-                continue
-        if not sample_complete and len(widths) < 20:
-            widths = widths[:-1]
+            continue
         if widths and widths[0] > 1:
             candidates.append((delimiter, sum(width == widths[0] for width in widths)))
     if not candidates:
@@ -252,6 +254,26 @@ def _proposal(values: list[str]) -> Kind:
     return "string"
 
 
+@dataclass(frozen=True, slots=True)
+class ConversionDiagnostics:
+    counts_by_row: dict[int, int]
+    samples: list[dict]
+
+
+class TypeConversionError(AppError):
+    def __init__(self, diagnostics: ConversionDiagnostics):
+        self.diagnostics = diagnostics
+        super().__init__(
+            "type_conversion",
+            "Some values do not match the schema. Inspect the samples and adjust the type or locale.",
+            status_code=422,
+            details={
+                "count": sum(diagnostics.counts_by_row.values()),
+                "samples": diagnostics.samples,
+            },
+        )
+
+
 @dataclass(slots=True)
 class Dataset:
     raw: bytes
@@ -264,8 +286,7 @@ class Dataset:
     encoding: str
     skipped_blank_records: int
     proposals: dict[str, Kind]
-    diagnostics: list[dict] = field(default_factory=list)
-    diagnostic_count: int = 0
+    diagnostics: ConversionDiagnostics | None = None
 
     @property
     def columns(self) -> tuple[str, ...]:
@@ -321,10 +342,8 @@ class Dataset:
     def reconfigure(self, configuration: DatasetConfiguration) -> "Dataset":
         try:
             return import_dataset(self.raw, self.filename, configuration)
-        except AppError as exc:
-            if exc.code == "type_conversion":
-                self.diagnostics = exc.details["samples"]
-                self.diagnostic_count = exc.details["count"]
+        except TypeConversionError as exc:
+            self.diagnostics = exc.diagnostics
             raise
 
 
@@ -343,8 +362,8 @@ def _typed(rows, header, configuration):
     kinds = []
     proposals = {}
     null_markers = set(options.null_markers)
-    diagnostics = []
-    error_count = 0
+    samples = []
+    error_counts: Counter[int] = Counter()
     for index, name in enumerate(header):
         kind = names_and_kinds.get(name, "string")
         kinds.append(kind)
@@ -357,19 +376,14 @@ def _typed(rows, header, configuration):
             try:
                 converted.append(None if value in null_markers else convert(value, kind, options))
             except ValueError as exc:
-                error_count += 1
-                if len(diagnostics) < 50:
-                    diagnostics.append(
+                error_counts[number - 1] += 1
+                if len(samples) < 50:
+                    samples.append(
                         {"row": number, "column": name, "value": value[:256], "message": str(exc)}
                     )
         data[name] = converted
-    if error_count:
-        raise AppError(
-            "type_conversion",
-            "Some values do not match the schema. Inspect the samples and adjust the type or locale.",
-            status_code=422,
-            details={"count": error_count, "samples": diagnostics},
-        )
+    if error_counts:
+        raise TypeConversionError(ConversionDiagnostics(dict(error_counts), samples))
     frame = pd.DataFrame(data, dtype=object)
     frame.attrs["kinds"] = kinds
     return frame, proposals

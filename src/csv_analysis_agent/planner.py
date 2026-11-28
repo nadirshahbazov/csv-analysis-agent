@@ -46,8 +46,19 @@ class Clarification(ValueError):
     """A recognized question needs more precise input."""
 
 
+def _unquote(part: str, delimiters: str = "'\"") -> str:
+    if len(part) > 1 and part[0] == part[-1] and part[0] in delimiters:
+        return part[1:-1]
+    return part
+
+
 def _column(dataset: Dataset, part: str) -> str:
-    part = part.strip().strip("`'\"")
+    part = part.strip()
+    if part in dataset.columns:
+        return part
+    part = _unquote(part, "`'\"")
+    if part in dataset.columns:
+        return part
     matches = [column for column in dataset.columns if column.casefold() == part.casefold()]
     if len(matches) != 1:
         raise Clarification(f'Choose an exact column name for "{part[:100]}".')
@@ -71,12 +82,12 @@ def _filter(dataset: Dataset, text: str) -> dict:
         return {
             "column": _column(dataset, contains[1]),
             "operator": "contains",
-            "value": contains[2].strip("'\""),
+            "value": _unquote(contains[2]),
         }
     if not match:
         raise Clarification("Give a filter such as where status = paid or where amount is missing.")
     column = _column(dataset, match[1])
-    value = match[3].strip().strip("'\"")
+    value = _unquote(match[3].strip())
     kind = dataset.kinds[column]
     if kind != "string":
         # Filters always use ISO dates and dot-decimal literals, even for locale-specific sources.
@@ -132,6 +143,8 @@ def _aggregate_plan(dataset, query, source, steps, chart_kind) -> bool:
             metric = {"id": "total", "operation": "sum", "column": column}
         else:
             return False
+    while metric["id"] in group_by:
+        metric["id"] += "_value"
     sort = [{"column": metric["id"], "direction": "desc"}] if top else []
     aggregate_ref = _step(
         steps,

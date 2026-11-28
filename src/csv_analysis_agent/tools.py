@@ -309,20 +309,20 @@ def check_quality(dataset: Dataset, view: View, args: QualityArgs) -> Result:
                         continue
                 observations.append(_observation(check, name, rows, sample))
         elif check == "type_errors":
-            membership = set(indices)
-            diagnostics = [item for item in dataset.diagnostics if item["row"] - 1 in membership][
-                :sample
-            ]
-            count = (
-                dataset.diagnostic_count if len(indices) == len(dataset.rows) else len(diagnostics)
-            )
-            observation = _observation(
-                check, None, [item["row"] - 1 for item in diagnostics], sample, count=count
-            )
-            observation["samples"] = diagnostics
-            observation["truncated"] = count > len(diagnostics) or dataset.diagnostic_count > len(
-                dataset.diagnostics
-            )
+            diagnostics = dataset.diagnostics
+            affected_rows = []
+            samples = []
+            count = 0
+            if diagnostics:
+                affected_rows = [index for index in indices if index in diagnostics.counts_by_row]
+                count = sum(diagnostics.counts_by_row[index] for index in affected_rows)
+                membership = set(affected_rows)
+                samples = [item for item in diagnostics.samples if item["row"] - 1 in membership][
+                    :sample
+                ]
+            observation = _observation(check, None, affected_rows, sample, count=count)
+            observation["samples"] = samples
+            observation["truncated"] = count > len(samples)
             observations.append(observation)
         else:
             seen = set()
